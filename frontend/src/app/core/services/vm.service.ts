@@ -14,8 +14,20 @@ export class VmService {
     );
   }
 
+  getByServerId(serverId: string): Observable<VirtualMachine[]> {
+    return this.api.get<any[]>(`/servers/${serverId}/vms`).pipe(
+      map(rows => rows.map(r => new VirtualMachine(r)))
+    );
+  }
+
   getById(id: string): Observable<VirtualMachine> {
     return this.api.get<any>(`/vms/${id}`).pipe(
+      map(r => new VirtualMachine(r))
+    );
+  }
+
+  create(serverId: string, data: Partial<VirtualMachine>): Observable<VirtualMachine> {
+    return this.api.post<any>(`/servers/${serverId}/vms`, data).pipe(
       map(r => new VirtualMachine(r))
     );
   }
@@ -30,3 +42,4 @@ export class VmService {
     return this.api.delete(`/vms/${id}`);
   }
 }
+

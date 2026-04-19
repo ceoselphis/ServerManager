@@ -1,0 +1,114 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title><ion-icon name="shield-checkmark-outline"></ion-icon> Bóveda</ion-title>
+    <ion-buttons slot="end" *ngIf="unlocked && auth.currentUser?.canEdit">
+      <ion-button (click)="openForm()">
+        <ion-icon name="add-circle-outline" slot="icon-only" color="primary"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="dark" *ngIf="unlocked">
+    <ion-searchbar (ionInput)="search($event)" placeholder="Buscar credencial..."
+      debounce="300" color="dark"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+
+  <!-- Locked state -->
+  <div class="locked-state" *ngIf="!unlocked">
+    <ion-icon name="lock-closed" class="lock-icon"></ion-icon>
+    <h2>Bóveda bloqueada</h2>
+    <p>Autentica tu identidad para acceder</p>
+    <ion-button (click)="requestBiometric()" color="primary" shape="round">
+      <ion-icon name="finger-print-outline" slot="start"></ion-icon>
+      Desbloquear
+    </ion-button>
+  </div>
+
+  <!-- Unlocked state -->
+  <ng-container *ngIf="unlocked">
+    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    <!-- Category filter chips -->
+    <div class="category-chips">
+      <ion-chip *ngFor="let cat of categories"
+        [color]="activeCategory === cat ? 'primary' : 'dark'"
+        (click)="selectCategory(cat)">
+        {{ cat === 'all' ? 'Todas' : cat }}
+      </ion-chip>
+    </div>
+
+    <ion-list *ngIf="!loading; else skelVault" class="cred-list">
+      <ion-item-sliding *ngFor="let c of filtered">
+        <ion-item class="cred-item">
+          <div class="cred-avatar" slot="start">
+            <ion-icon [name]="c.categoryIcon"></ion-icon>
+          </div>
+          <ion-label>
+            <h2>{{ c.name }}</h2>
+            <p *ngIf="c.username">
+              <ion-icon name="person-outline" size="small"></ion-icon>
+              {{ c.username }}
+              <ion-button fill="clear" size="small" (click)="copyToClipboard(c.username!)">
+                <ion-icon name="copy-outline" slot="icon-only" color="medium"></ion-icon>
+              </ion-button>
+            </p>
+            <p *ngIf="c.url">
+              <ion-icon name="link-outline" size="small"></ion-icon>
+              {{ c.url }}
+            </p>
+            <div class="password-row">
+              <ion-icon name="lock-closed-outline" size="small"></ion-icon>
+              <span class="password-text">{{ getPassword(c.id) }}</span>
+              <ion-button fill="clear" size="small" (click)="revealPassword(c)">
+                <ion-icon [name]="isPasswordRevealed(c.id) ? 'eye-off-outline' : 'eye-outline'"
+                  slot="icon-only" color="primary"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" *ngIf="isPasswordRevealed(c.id)"
+                (click)="copyToClipboard(getPassword(c.id))">
+                <ion-icon name="copy-outline" slot="icon-only" color="medium"></ion-icon>
+              </ion-button>
+            </div>
+            <p *ngIf="c.server_nombre">
+              <ion-icon name="server-outline" size="small"></ion-icon>
+              {{ c.server_nombre }}
+            </p>
+          </ion-label>
+          <ion-badge slot="end" color="medium">{{ c.category }}</ion-badge>
+        </ion-item>
+
+        <ion-item-options side="end" *ngIf="auth.currentUser?.canEdit">
+          <ion-item-option color="primary" (click)="openForm(c)">
+            <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="confirmDelete(c, $event)">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+
+      <ion-item *ngIf="filtered.length === 0" lines="none">
+        <ion-label class="ion-text-center" color="medium">
+          <ion-icon name="key-outline" style="font-size:40px"></ion-icon>
+          <p>Sin credenciales guardadas</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #skelVault>
+      <ion-list>
+        <ion-item *ngFor="let i of [0,1,2,3]">
+          <ion-avatar slot="start"><ion-skeleton-text animated></ion-skeleton-text></ion-avatar>
+          <ion-label>
+            <ion-skeleton-text animated></ion-skeleton-text>
+            <ion-skeleton-text animated style="width:60%"></ion-skeleton-text>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ng-template>
+  </ng-container>
+
+</ion-content>

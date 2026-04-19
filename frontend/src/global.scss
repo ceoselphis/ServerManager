@@ -32,6 +32,44 @@
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+/* Force dark mode always */
+@import "@ionic/angular/css/palettes/dark.always.css";
+
+/* ── Global overrides ────────────────────────────────── */
+:root {
+  --ion-background-color: #0d1117;
+  --ion-card-background:  #161b22;
+  --ion-toolbar-background: #0f2027;
+  --ion-tab-bar-background: #0f2027;
+  --ion-item-background: #161b22;
+  --ion-color-primary: #4fc3f7;
+  --ion-color-primary-contrast: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+ion-content { --background: #0d1117; }
+
+ion-toolbar {
+  --background: #0f2027;
+  --border-color: rgba(255,255,255,0.06);
+}
+
+ion-searchbar {
+  --background: rgba(255,255,255,0.06);
+  --color: #fff;
+  --placeholder-color: rgba(255,255,255,0.35);
+  --icon-color: rgba(255,255,255,0.35);
+  --border-radius: 10px;
+}
+
+/* Vault modal full screen on mobile */
+.vault-form-modal {
+  --height: 100%;
+  --border-radius: 0;
+  @media (min-width: 600px) {
+    --height: 90%;
+    --border-radius: 16px;
+    --max-width: 520px;
+    --width: 100%;
+  }
+}

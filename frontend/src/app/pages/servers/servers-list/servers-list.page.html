@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>
+      <ion-icon name="server-outline"></ion-icon>
+      Servidores Proxmox
+    </ion-title>
+    <ion-buttons slot="end" *ngIf="auth.currentUser?.canEdit">
+      <ion-button (click)="openCreate()">
+        <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="dark">
+    <ion-searchbar (ionInput)="search($event)" placeholder="Buscar por nombre, IP, ubicación..."
+      debounce="300" color="dark"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Summary chip -->
+  <div class="summary-bar" *ngIf="!loading">
+    <ion-chip>
+      <ion-icon name="server-outline" color="primary"></ion-icon>
+      <ion-label>{{ filtered.length }} servidores</ion-label>
+    </ion-chip>
+    <ion-chip>
+      <ion-icon name="cash-outline" color="warning"></ion-icon>
+      <ion-label>{{ totalCost | currency:'USD' }}/mes</ion-label>
+    </ion-chip>
+  </div>
+
+  <ion-list *ngIf="!loading; else skelList">
+    <ion-item-sliding *ngFor="let s of filtered">
+      <ion-item (click)="openDetail(s)" button detail class="server-item">
+        <ion-avatar slot="start" class="server-avatar">
+          <ion-icon name="server"></ion-icon>
+        </ion-avatar>
+        <ion-label>
+          <h2>{{ s.nombre }}</h2>
+          <p>
+            <ion-icon name="globe-outline" size="small"></ion-icon>
+            {{ s.ip }}
+            &nbsp;·&nbsp;
+            <ion-icon name="location-outline" size="small"></ion-icon>
+            {{ s.ubicacion || 'Sin ubicación' }}
+          </p>
+          <p>
+            <ion-icon name="business-outline" size="small"></ion-icon>
+            {{ s.proveedor || '—' }}
+            &nbsp;·&nbsp;
+            <ion-icon name="cash-outline" size="small"></ion-icon>
+            {{ s.costo | currency:'USD' }}/mes
+          </p>
+        </ion-label>
+        <ion-badge slot="end" [color]="s.statusBadge">
+          {{ s.is_active ? 'ON' : 'OFF' }}
+        </ion-badge>
+      </ion-item>
+
+      <ion-item-options side="end" *ngIf="auth.currentUser?.canEdit">
+        <ion-item-option color="primary" [routerLink]="['/tabs/servers', s.id, 'edit']">
+          <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="confirmDelete(s, $event)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="filtered.length === 0" lines="none">
+      <ion-label class="ion-text-center" color="medium">
+        <ion-icon name="search-outline" style="font-size:40px"></ion-icon>
+        <p>Sin resultados</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #skelList>
+    <ion-list>
+      <ion-item *ngFor="let i of [0,1,2,3,4,5]">
+        <ion-avatar slot="start"><ion-skeleton-text animated></ion-skeleton-text></ion-avatar>
+        <ion-label><ion-skeleton-text animated></ion-skeleton-text><ion-skeleton-text animated style="width:60%"></ion-skeleton-text></ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-template>
+
+</ion-content>

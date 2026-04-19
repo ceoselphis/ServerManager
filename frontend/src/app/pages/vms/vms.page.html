@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title><ion-icon name="layers-outline"></ion-icon> VMs</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="dark">
+    <ion-searchbar (ionInput)="search($event)" placeholder="Buscar VM, IP, cuenta..."
+      debounce="300" color="dark"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="summary-bar" *ngIf="!loading">
+    <ion-chip><ion-icon name="layers-outline" color="primary"></ion-icon>
+      <ion-label>{{ filtered.length }} VMs</ion-label></ion-chip>
+    <ion-chip><ion-icon name="people-outline" color="success"></ion-icon>
+      <ion-label>{{ totalCuentas }} cuentas</ion-label></ion-chip>
+  </div>
+
+  <ion-list *ngIf="!loading; else skel">
+    <ion-item-sliding *ngFor="let vm of filtered">
+      <ion-item class="vm-item">
+        <div class="vm-avatar" slot="start">
+          <ion-icon name="layers"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>{{ vm.nombre }}</h2>
+          <p>{{ vm.ip || 'Sin IP' }} · VM ID: {{ vm.vm_id || '—' }}</p>
+          <p>{{ vm.specs }}</p>
+          <p *ngIf="vm.server_nombre">
+            <ion-icon name="server-outline" size="small"></ion-icon>
+            {{ vm.server_nombre }}
+          </p>
+        </ion-label>
+        <div slot="end" class="vm-badges">
+          <ion-badge color="success" *ngIf="vm.cuentas_activas > 0">
+            <ion-icon name="people-outline"></ion-icon> {{ vm.cuentas_activas }}
+          </ion-badge>
+          <ion-badge color="tertiary" *ngIf="vm.dominios_apuntados > 0">
+            <ion-icon name="earth-outline"></ion-icon> {{ vm.dominios_apuntados }}
+          </ion-badge>
+        </div>
+      </ion-item>
+
+      <ion-item-options side="end" *ngIf="auth.currentUser?.canEdit">
+        <ion-item-option color="danger" (click)="confirmDelete(vm, $event)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="filtered.length === 0" lines="none">
+      <ion-label class="ion-text-center" color="medium">
+        <ion-icon name="layers-outline" style="font-size:40px"></ion-icon>
+        <p>Sin resultados</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #skel>
+    <ion-list>
+      <ion-item *ngFor="let i of [0,1,2,3,4]">
+        <ion-avatar slot="start"><ion-skeleton-text animated></ion-skeleton-text></ion-avatar>
+        <ion-label><ion-skeleton-text animated></ion-skeleton-text><ion-skeleton-text animated style="width:70%"></ion-skeleton-text></ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-template>
+</ion-content>

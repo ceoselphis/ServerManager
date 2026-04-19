@@ -1,0 +1,24 @@
+.dark-content { --background: #0d1117; }
+
+.summary-bar {
+  display: flex; gap: 8px; padding: 12px 16px 0; flex-wrap: wrap;
+  ion-chip { --background: #161b22; }
+}
+
+.vm-item {
+  --background: #161b22; --color: rgba(255,255,255,0.85);
+  margin: 5px 12px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+  h2 { color: #fff; font-weight: 600; font-size: 14px; }
+  p  { color: rgba(255,255,255,0.4); font-size: 12px; margin-top: 1px;
+       display: flex; align-items: center; gap: 4px; }
+  .vm-badges { display: flex; flex-direction: column; gap: 3px; }
+}
+
+.vm-avatar {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, #7b2fff, #4a00e0);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  ion-icon { font-size: 22px; color: #fff; }
+}

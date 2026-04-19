@@ -1,0 +1,47 @@
+<ion-content class="login-content">
+  <div class="login-wrapper">
+
+    <div class="login-header">
+      <ion-icon name="server" class="logo-icon"></ion-icon>
+      <h1>ServerManager</h1>
+      <p>Gestión de infraestructura Proxmox</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <ion-list lines="none" class="login-card">
+
+        <ion-item class="input-item" [class.ion-invalid]="emailCtrl.invalid && emailCtrl.touched">
+          <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+          <ion-input formControlName="email" type="email" placeholder="Correo electrónico"
+            autocomplete="email" inputmode="email" clearInput></ion-input>
+        </ion-item>
+        <div class="error-msg" *ngIf="emailCtrl.invalid && emailCtrl.touched">
+          Ingresa un correo válido
+        </div>
+
+        <ion-item class="input-item" [class.ion-invalid]="passCtrl.invalid && passCtrl.touched">
+          <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'"
+            placeholder="Contraseña" autocomplete="current-password"></ion-input>
+          <ion-button fill="clear" slot="end" (click)="togglePassword()" tabindex="-1">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" color="medium"></ion-icon>
+          </ion-button>
+        </ion-item>
+        <div class="error-msg" *ngIf="passCtrl.invalid && passCtrl.touched">
+          Mínimo 6 caracteres
+        </div>
+
+      </ion-list>
+
+      <ion-button expand="block" type="submit" class="login-btn" [disabled]="form.invalid">
+        <ion-icon name="log-in-outline" slot="start"></ion-icon>
+        Ingresar
+      </ion-button>
+    </form>
+
+    <div class="login-footer">
+      <small>Fibex Telecom &copy; 2026</small>
+    </div>
+
+  </div>
+</ion-content>

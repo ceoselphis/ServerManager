@@ -1,0 +1,82 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>
+      <ion-icon name="speedometer-outline"></ion-icon>
+      Dashboard
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-chip color="primary">
+        <ion-icon name="person-circle-outline"></ion-icon>
+        <ion-label>{{ auth.currentUser?.name }}</ion-label>
+      </ion-chip>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="dashboard-container" *ngIf="!loading; else skeleton">
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card stat-primary">
+        <ion-icon name="server-outline"></ion-icon>
+        <div class="stat-value">{{ summary?.total_servers ?? 0 }}</div>
+        <div class="stat-label">Servidores</div>
+      </div>
+      <div class="stat-card stat-success">
+        <ion-icon name="layers-outline"></ion-icon>
+        <div class="stat-value">{{ summary?.total_vms ?? 0 }}</div>
+        <div class="stat-label">VMs activas</div>
+      </div>
+      <div class="stat-card stat-warning">
+        <ion-icon name="cash-outline"></ion-icon>
+        <div class="stat-value">{{ costFormatted }}</div>
+        <div class="stat-label">Costo/mes</div>
+      </div>
+      <div class="stat-card stat-info">
+        <ion-icon name="globe-outline"></ion-icon>
+        <div class="stat-value">{{ summary?.total_ips ?? 0 }}</div>
+        <div class="stat-label">IPs totales</div>
+      </div>
+    </div>
+
+    <!-- Recent Servers -->
+    <ion-card class="recent-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="server-outline"></ion-icon>
+          Servidores recientes
+        </ion-card-title>
+        <ion-button fill="clear" size="small" routerLink="/tabs/servers">
+          Ver todos <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-button>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="inset">
+          <ion-item *ngFor="let s of servers" [routerLink]="['/tabs/servers', s.id]" detail>
+            <ion-icon name="server-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>{{ s.nombre }}</h3>
+              <p>{{ s.ip }} — {{ s.ubicacion }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="s.statusBadge">
+              {{ s.is_active ? 'Activo' : 'Inactivo' }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <ng-template #skeleton>
+    <div class="stats-grid">
+      <ion-skeleton-text *ngFor="let i of [0,1,2,3]" animated class="stat-skeleton"></ion-skeleton-text>
+    </div>
+  </ng-template>
+
+</ion-content>

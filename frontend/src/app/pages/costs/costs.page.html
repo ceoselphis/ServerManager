@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title><ion-icon name="cash-outline"></ion-icon> Costos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="costs-container" *ngIf="!loading">
+
+    <!-- Total summary -->
+    <ion-card class="total-card">
+      <ion-card-header>
+        <ion-card-title>Resumen mensual</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="total-amount">{{ fmt(totalMensual) }}</div>
+        <div class="subtotals">
+          <div class="subtotal-row">
+            <span>Servidores base</span>
+            <strong>{{ fmt(totalBase) }}</strong>
+          </div>
+          <div class="subtotal-row">
+            <span>IPs adicionales</span>
+            <strong>{{ fmt(totalIPs) }}</strong>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Per-server breakdown -->
+    <div class="section-title">Desglose por servidor</div>
+
+    <ion-card class="breakdown-card" *ngFor="let s of serversOrdered">
+      <ion-card-content>
+        <div class="server-row">
+          <div class="server-name">
+            <ion-icon name="server-outline" color="primary"></ion-icon>
+            <span>{{ s.nombre }}</span>
+          </div>
+          <strong class="server-cost">{{ fmt(s.costoTotal) }}</strong>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" [style.width.%]="costPercent(s)"></div>
+        </div>
+        <div class="cost-details">
+          <span>Base: {{ fmt(s.costo) }}</span>
+          <span *ngIf="s.cantidad_ips > 0">
+            IPs: {{ s.cantidad_ips }} × {{ fmt(s.costo_ip) }} = {{ fmt(s.cantidad_ips * s.costo_ip) }}
+          </span>
+          <span>{{ s.proveedor || '—' }} · {{ s.ubicacion || '—' }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <div *ngIf="loading" style="padding:16px">
+    <ion-skeleton-text animated style="height:120px;border-radius:16px;margin-bottom:12px"></ion-skeleton-text>
+    <ion-skeleton-text *ngFor="let i of [0,1,2,3,4]" animated style="height:80px;border-radius:16px;margin-bottom:8px"></ion-skeleton-text>
+  </div>
+
+</ion-content>

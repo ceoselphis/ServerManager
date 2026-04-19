@@ -1,0 +1,77 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEdit ? 'Editar credencial' : 'Nueva credencial' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="save()" color="primary">
+        <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <form [formGroup]="form">
+    <ion-list class="form-list">
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Nombre *</ion-label>
+        <ion-input formControlName="name" placeholder="ej. SSH balanceador" clearInput></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Categoría</ion-label>
+        <ion-select formControlName="category" interface="action-sheet">
+          <ion-select-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Usuario</ion-label>
+        <ion-input formControlName="username" placeholder="ej. root" clearInput autocomplete="off"></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">
+          Contraseña{{ isEdit ? ' (dejar vacío para no cambiar)' : ' *' }}
+        </ion-label>
+        <ion-input formControlName="password_plain"
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="••••••••" autocomplete="new-password"></ion-input>
+        <ion-button fill="clear" slot="end" (click)="togglePassword()">
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" color="medium"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">URL / Host</ion-label>
+        <ion-input formControlName="url" placeholder="ej. ssh://51.222.249.145" clearInput></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Servidor asociado</ion-label>
+        <ion-select formControlName="server_id" interface="action-sheet" placeholder="Ninguno">
+          <ion-select-option [value]="null">Ninguno</ion-select-option>
+          <ion-select-option *ngFor="let s of servers" [value]="s.id">{{ s.nombre }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Notas</ion-label>
+        <ion-textarea formControlName="notas" placeholder="Observaciones..." rows="2" auto-grow></ion-textarea>
+      </ion-item>
+
+    </ion-list>
+
+    <div class="form-actions">
+      <ion-button expand="block" (click)="save()" [disabled]="form.invalid">
+        <ion-icon [name]="isEdit ? 'save-outline' : 'shield-checkmark-outline'" slot="start"></ion-icon>
+        {{ isEdit ? 'Guardar cambios' : 'Guardar en bóveda' }}
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

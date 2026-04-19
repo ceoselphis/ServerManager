@@ -1,0 +1,75 @@
+.dark-content { --background: #0d1117; }
+
+.info-card {
+  --background: #161b22;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  margin: 12px;
+
+  .server-hero {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 8px;
+  }
+  .server-icon-wrap {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #1a6cf0, #0d47a1);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    ion-icon { font-size: 28px; color: #fff; }
+  }
+  ion-card-title   { color: #fff; font-size: 18px; font-weight: 700; }
+}
+
+.info-field {
+  margin-bottom: 12px;
+  .field-label { display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.4); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .field-value { color: #fff; font-size: 14px; font-weight: 500; }
+}
+
+.cost-section {
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+
+  .cost-item {
+    display: flex; justify-content: space-between;
+    color: rgba(255,255,255,0.6); font-size: 13px; padding: 4px 0;
+    strong { color: #fff; }
+  }
+  .cost-total {
+    @extend .cost-item;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: 6px; padding-top: 8px;
+    span { color: #fff; font-weight: 600; font-size: 15px; }
+    strong { color: var(--ion-color-success); font-size: 18px; }
+  }
+}
+
+.notes-section {
+  margin-top: 12px;
+  .notes-label { color: rgba(255,255,255,0.4); font-size: 11px; text-transform: uppercase; }
+  .notes-text  { color: rgba(255,255,255,0.7); font-size: 13px; }
+}
+
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px 4px;
+  h3 { color: #fff; font-size: 16px; display: flex; align-items: center; gap: 8px; margin: 0; }
+}
+
+.vm-list { padding: 0 12px; }
+
+.vm-item {
+  --background: #161b22;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255,255,255,0.06);
+  h3 { color: #fff; font-weight: 600; }
+  p  { color: rgba(255,255,255,0.4); font-size: 12px; }
+
+  .vm-stats {
+    display: flex; flex-direction: column; gap: 2px;
+    small { color: rgba(255,255,255,0.4); font-size: 12px;
+            display: flex; align-items: center; gap: 3px; }
+  }
+}

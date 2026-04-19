@@ -1,0 +1,128 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/servers" color="primary"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ server?.nombre || 'Detalle' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="auth.currentUser?.canEdit && server">
+      <ion-button (click)="openEdit()">
+        <ion-icon name="pencil-outline" slot="icon-only" color="primary"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content" *ngIf="!loading && server">
+
+  <!-- Server info card -->
+  <ion-card class="info-card">
+    <ion-card-header>
+      <div class="server-hero">
+        <div class="server-icon-wrap">
+          <ion-icon name="server"></ion-icon>
+        </div>
+        <div>
+          <ion-card-title>{{ server.nombre }}</ion-card-title>
+          <ion-card-subtitle>
+            <ion-badge [color]="server.statusBadge">{{ server.is_active ? 'Activo' : 'Inactivo' }}</ion-badge>
+          </ion-card-subtitle>
+        </div>
+      </div>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <div class="info-field">
+              <span class="field-label"><ion-icon name="globe-outline"></ion-icon> IP</span>
+              <span class="field-value">{{ server.ip }}</span>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="info-field">
+              <span class="field-label"><ion-icon name="location-outline"></ion-icon> Ubicación</span>
+              <span class="field-value">{{ server.ubicacion || '—' }}</span>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="info-field">
+              <span class="field-label"><ion-icon name="business-outline"></ion-icon> Proveedor</span>
+              <span class="field-value">{{ server.proveedor || '—' }}</span>
+            </div>
+          </ion-col>
+          <ion-col size="6">
+            <div class="info-field">
+              <span class="field-label"><ion-icon name="pricetag-outline"></ion-icon> Prefijo NAS</span>
+              <span class="field-value">{{ server.prefijo_nas || '—' }}</span>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <div class="cost-section">
+        <div class="cost-item">
+          <span>Costo base</span>
+          <strong>{{ server.costo | currency:'USD' }}</strong>
+        </div>
+        <div class="cost-item">
+          <span>IPs ({{ server.cantidad_ips }} x {{ server.costo_ip | currency:'USD' }})</span>
+          <strong>{{ (server.cantidad_ips * server.costo_ip) | currency:'USD' }}</strong>
+        </div>
+        <div class="cost-total">
+          <span>Total mensual</span>
+          <strong>{{ costoTotal | currency:'USD' }}</strong>
+        </div>
+      </div>
+
+      <div class="notes-section" *ngIf="server.notas">
+        <p class="notes-label">Notas</p>
+        <p class="notes-text">{{ server.notas }}</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- VMs section -->
+  <div class="section-header">
+    <h3><ion-icon name="layers-outline"></ion-icon> Máquinas Virtuales ({{ vms.length }})</h3>
+    <ion-button fill="outline" size="small" *ngIf="auth.currentUser?.canEdit"
+      [routerLink]="['/tabs/servers', server.id, 'vms', 'new']">
+      <ion-icon name="add-outline" slot="start"></ion-icon> Nueva VM
+    </ion-button>
+  </div>
+
+  <ion-list class="vm-list">
+    <ion-item-sliding *ngFor="let vm of vms">
+      <ion-item class="vm-item">
+        <ion-icon name="layers-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>
+          <h3>{{ vm.nombre }}</h3>
+          <p>{{ vm.ip || 'Sin IP' }} · ID: {{ vm.vm_id || '—' }}</p>
+          <p>{{ vm.disco || '—' }} · {{ vm.ram || '—' }} · {{ vm.nucleos || '—' }}</p>
+        </ion-label>
+        <div slot="end" class="vm-stats">
+          <small><ion-icon name="people-outline"></ion-icon> {{ vm.cuentas_activas }}</small>
+          <small><ion-icon name="earth-outline"></ion-icon> {{ vm.dominios_apuntados }}</small>
+        </div>
+      </ion-item>
+
+      <ion-item-options side="end" *ngIf="auth.currentUser?.canEdit">
+        <ion-item-option color="primary" [routerLink]="['/tabs/servers', server.id, 'vms', vm.id, 'edit']">
+          <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="confirmDeleteVM(vm, $event)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="vms.length === 0" lines="none">
+      <ion-label color="medium" class="ion-text-center">Sin VMs registradas</ion-label>
+    </ion-item>
+  </ion-list>
+
+</ion-content>
+
+<ion-content *ngIf="loading">
+  <ion-skeleton-text animated style="height:200px;margin:16px;border-radius:16px"></ion-skeleton-text>
+</ion-content>

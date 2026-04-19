@@ -1,0 +1,30 @@
+.dark-content { --background: #0d1117; }
+
+.form-list {
+  background: transparent;
+  padding: 0 12px;
+
+  ion-list-header {
+    --color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-top: 16px;
+  }
+}
+
+.form-item {
+  --background: #161b22;
+  --color: #fff;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255,255,255,0.07);
+
+  ion-label { --color: rgba(255,255,255,0.6) !important; font-size: 12px !important; }
+  ion-input, ion-textarea { --color: #fff; --placeholder-color: rgba(255,255,255,0.25); }
+}
+
+.form-actions {
+  padding: 16px 12px 32px;
+  ion-button { --border-radius: 12px; height: 52px; font-size: 16px; }
+}

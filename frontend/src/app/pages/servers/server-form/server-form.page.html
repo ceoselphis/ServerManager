@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-button (click)="cancel()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ title }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="save()" [disabled]="form.invalid" color="primary">
+        <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <form [formGroup]="form">
+    <ion-list class="form-list">
+
+      <ion-list-header><ion-label>Información general</ion-label></ion-list-header>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Nombre del servidor *</ion-label>
+        <ion-input formControlName="nombre" placeholder="ej. balanceador.fibextelecom.lat" clearInput></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">IP del servidor *</ion-label>
+        <ion-input formControlName="ip" placeholder="ej. 51.222.249.145" type="text" inputmode="decimal"></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Prefijo NAS</ion-label>
+        <ion-input formControlName="prefijo_nas" placeholder="ej. balanceador" clearInput></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Ubicación</ion-label>
+        <ion-input formControlName="ubicacion" placeholder="ej. Canadá, Alemania" clearInput></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Proveedor</ion-label>
+        <ion-input formControlName="proveedor" placeholder="ej. OVH, Hetzner" clearInput></ion-input>
+      </ion-item>
+
+      <ion-list-header><ion-label>Costos</ion-label></ion-list-header>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Costo base (USD/mes)</ion-label>
+        <ion-input formControlName="costo" type="number" min="0" step="0.01" placeholder="0.00"></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Costo por IP (USD)</ion-label>
+        <ion-input formControlName="costo_ip" type="number" min="0" step="0.01" placeholder="0.00"></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Cantidad de IPs</ion-label>
+        <ion-input formControlName="cantidad_ips" type="number" min="0" step="1" placeholder="0"></ion-input>
+      </ion-item>
+
+      <ion-item class="form-item">
+        <ion-label position="stacked">Fecha de contrato</ion-label>
+        <ion-datetime-button datetime="dtContrato"></ion-datetime-button>
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime id="dtContrato" formControlName="fecha_contrato"
+              presentation="date" locale="es-ES" [showDefaultButtons]="true"></ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </ion-item>
+
+      <ion-list-header><ion-label>Notas</ion-label></ion-list-header>
+
+      <ion-item class="form-item">
+        <ion-textarea formControlName="notas" placeholder="Observaciones adicionales..."
+          rows="3" auto-grow></ion-textarea>
+      </ion-item>
+
+    </ion-list>
+
+    <div class="form-actions">
+      <ion-button expand="block" (click)="save()" [disabled]="form.invalid">
+        <ion-icon [name]="isEdit ? 'save-outline' : 'add-circle-outline'" slot="start"></ion-icon>
+        {{ isEdit ? 'Guardar cambios' : 'Crear servidor' }}
+      </ion-button>
+    </div>
+  </form>
+</ion-content>
