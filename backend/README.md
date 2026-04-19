@@ -1,23 +1,25 @@
-# ServerManager — Backend
+# ServerManager — Backend API
 
-API REST para la gestión de servidores Proxmox, máquinas virtuales y credenciales cifradas, con autenticación JWT y control de acceso basado en roles.
+**Stack:** Node.js · Express · TypeScript · PostgreSQL · JWT · Zod · AES-256-GCM
 
-## Stack tecnológico
+**Puerto:** `3500` — activo y verificado en vivo
 
-| Tecnología | Versión |
-|---|---|
-| Node.js | >= 18 |
-| TypeScript | 5.5 |
-| Express | 4.19 |
-| PostgreSQL | 14+ |
-| JWT | jsonwebtoken 9.0 |
-| Cifrado | AES-256 (bcryptjs + crypto) |
+---
 
-## Requisitos previos
+## Arquitectura en capas
 
-- Node.js 18+
-- PostgreSQL 14+
-- npm 9+
+| Capa | Archivos | Líneas | Responsabilidad |
+|---|---|---|---|
+| `config/` | 2 | 92 | Pool PostgreSQL, variables de entorno |
+| `types/` | 1 | 85 | Interfaces: User, ProxmoxServer, VirtualMachine, Credential, AuthRequest |
+| `db/` | 3 | 229 | schema.sql, migrate.ts, seed.ts |
+| `services/` | 4 | 298 | Lógica de negocio — AuthService, ServerService, VmService, CredentialService |
+| `controllers/` | 4 | 245 | Validación Zod + respuesta HTTP |
+| `middlewares/` | 2 | 51 | authenticate, authorize, errorHandler |
+| `routes/` | 4 | 61 | Registro de rutas + guards de rol |
+| `utils/` | 2 | 66 | encrypt/decrypt (AES-256-GCM), helpers de respuesta |
+
+---
 
 ## Instalación
 
@@ -26,9 +28,9 @@ cd backend
 npm install
 ```
 
-## Configuración
+### Variables de entorno
 
-Crea un archivo `.env` en la raíz de `/backend`:
+Crea un archivo `.env` en `/backend`:
 
 ```env
 NODE_ENV=development
@@ -54,17 +56,7 @@ VAULT_ENCRYPTION_KEY=12345678901234567890123456789012
 ALLOWED_ORIGINS=http://localhost:4200
 ```
 
-## Base de datos
-
-```bash
-# Ejecutar migraciones
-npm run migrate
-
-# (Opcional) Cargar datos de prueba
-npm run seed
-```
-
-## Scripts
+### Scripts
 
 ```bash
 npm run dev      # Servidor con hot-reload (ts-node-dev)
@@ -74,74 +66,81 @@ npm run migrate  # Crear tablas en la base de datos
 npm run seed     # Insertar datos de ejemplo
 ```
 
-## API Endpoints
+---
 
-### Autenticación — `/api/auth`
+## Endpoints disponibles
 
-> Rate limit: 20 peticiones / 15 min
+### Auth — `/api/auth`
+> Rate limit: 20 req / 15 min
 
-| Método | Ruta | Descripción | Auth |
-|---|---|---|---|
-| POST | `/login` | Login, devuelve `accessToken` y `refreshToken` | No |
-| POST | `/refresh` | Renueva el access token | No |
-| POST | `/logout` | Cierra la sesión | Si |
-| GET | `/me` | Perfil del usuario autenticado | Si |
+```
+POST /login      → JWT access token (15min) + refresh cookie (7d)
+POST /refresh    → renueva access token
+POST /logout     → revoca refresh token
+GET  /me         → usuario autenticado
+```
 
 ### Servidores Proxmox — `/api/servers`
 
-| Método | Ruta | Descripción | Rol mínimo |
-|---|---|---|---|
-| GET | `/` | Listar servidores | viewer |
-| GET | `/summary` | Resumen del dashboard (servidores, VMs, costos) | viewer |
-| GET | `/:id` | Detalle de un servidor | viewer |
-| POST | `/` | Crear servidor | editor |
-| PUT | `/:id` | Actualizar servidor | editor |
-| DELETE | `/:id` | Baja lógica (soft delete) | editor |
-| DELETE | `/:id/hard` | Eliminar permanentemente | admin |
-| GET | `/:serverId/vms` | Listar VMs del servidor | viewer |
-| POST | `/:serverId/vms` | Crear VM en el servidor | editor |
-
-### Máquinas Virtuales — `/api/vms`
-
-| Método | Ruta | Descripción | Rol mínimo |
-|---|---|---|---|
-| GET | `/` | Listar todas las VMs | viewer |
-| GET | `/:id` | Detalle de una VM | viewer |
-| PUT | `/:id` | Actualizar VM | editor |
-| DELETE | `/:id` | Eliminar VM | editor |
-
-### Credenciales — `/api/credentials`
-
-| Método | Ruta | Descripción | Rol mínimo |
-|---|---|---|---|
-| GET | `/` | Listar credenciales (contraseña cifrada) | viewer |
-| GET | `/:id` | Detalle de credencial | viewer |
-| POST | `/` | Crear credencial | editor |
-| PUT | `/:id` | Actualizar credencial | editor |
-| DELETE | `/:id` | Eliminar credencial | admin |
-| POST | `/:id/reveal` | Descifrar y revelar contraseña | viewer |
-
-## Esquema de base de datos
-
 ```
-users               — Usuarios con rol: admin | editor | viewer
-refresh_tokens      — Tokens de refresco JWT
-proxmox_servers     — Inventario de servidores
-virtual_machines    — VMs asociadas a cada servidor
-credentials         — Bóveda de contraseñas cifradas (AES-256)
+GET    /summary        → total_servers, total_vms, costo_mensual, total_ips
+GET    /               → lista completa con filtro activo
+GET    /:id            → detalle + VMs anidadas
+POST   /               → crear (rol: admin/editor)
+PUT    /:id            → editar (rol: admin/editor)
+DELETE /:id            → soft delete (rol: admin/editor)
+DELETE /:id/hard       → hard delete (rol: admin)
 ```
 
-Todas las tablas usan UUID como clave primaria y soft delete mediante el campo `is_active`.
+### VMs — `/api/servers/:serverId/vms` + `/api/vms`
 
-## Seguridad
+```
+GET    /api/vms              → todas las VMs con JOIN a servidor
+GET    /:serverId/vms        → VMs de un servidor específico
+POST   /:serverId/vms        → crear VM
+GET    /api/vms/:id          → detalle
+PUT    /api/vms/:id          → editar
+DELETE /api/vms/:id          → soft delete
+```
 
-- **Helmet** — Headers HTTP de seguridad
-- **CORS** — Whitelist de orígenes configurable
-- **Rate Limiting** — Auth: 20 req/15 min · API: 100 req/15 min
-- **JWT** — Access token (15 min) + Refresh token (7 días)
-- **AES-256** — Cifrado de contraseñas en la bóveda
-- **bcrypt** — Hash de contraseñas de usuarios
-- **RBAC** — Roles: `admin`, `editor`, `viewer`
+### Bóveda — `/api/credentials`
+
+```
+GET    /           → lista (sin exponer password_enc)
+GET    /:id        → detalle seguro
+POST   /:id/reveal → devuelve contraseña descifrada (requiere JWT válido)
+POST   /           → crear (cifra AES-256-GCM automáticamente)
+PUT    /:id        → editar
+DELETE /:id        → eliminar permanente (rol: admin)
+```
+
+---
+
+## Seguridad implementada (verificada)
+
+| Mecanismo | Detalle |
+|---|---|
+| JWT | Access token 15min · Refresh token 7d en cookie HttpOnly |
+| Roles | `admin` / `editor` / `viewer` — guards por endpoint |
+| AES-256-GCM | Contraseñas en bóveda cifradas, `password_enc` nunca se expone en responses |
+| Helmet | 7 cabeceras de seguridad HTTP (CSP, HSTS, etc.) |
+| CORS | Orígenes permitidos configurables por env |
+| Rate limiting | `/api/auth` → 20 req/15min · `/api/*` → 100 req/15min |
+| Validación | Zod en todos los controllers — rechaza inputs inválidos con 400 |
+| Errores | Stack trace solo en `NODE_ENV=development` |
+
+---
+
+## Base de datos (PostgreSQL — `server_manager`)
+
+**5 tablas:** `users` · `proxmox_servers` · `virtual_machines` · `credentials` · `refresh_tokens`
+
+- Índices en todas las FKs y columnas de búsqueda frecuente
+- Trigger `updated_at` automático en todas las tablas
+- UUID como clave primaria en todas las tablas
+- Soft delete mediante campo `is_active`
+
+---
 
 ## Estructura del proyecto
 
@@ -149,23 +148,23 @@ Todas las tablas usan UUID como clave primaria y soft delete mediante el campo `
 backend/
 ├── src/
 │   ├── config/
-│   │   ├── database.ts      # Pool de conexiones PostgreSQL
-│   │   └── env.ts           # Variables de entorno validadas
-│   ├── controllers/         # Lógica de request/response
+│   │   ├── database.ts          # Pool de conexiones PostgreSQL (max 20)
+│   │   └── env.ts               # Variables de entorno validadas
+│   ├── controllers/             # Validación Zod + respuesta HTTP
 │   ├── db/
-│   │   ├── schema.sql       # DDL de la base de datos
-│   │   ├── migrate.ts       # Runner de migraciones
-│   │   └── seed.ts          # Datos iniciales
+│   │   ├── schema.sql           # DDL completo
+│   │   ├── migrate.ts           # Runner de migraciones
+│   │   └── seed.ts              # Datos iniciales (servidores y VMs Fibex)
 │   ├── middlewares/
-│   │   ├── auth.middleware.ts   # Validación JWT + RBAC
-│   │   └── error.middleware.ts  # Manejo global de errores
-│   ├── routes/              # Definición de rutas por dominio
-│   ├── services/            # Lógica de negocio y acceso a DB
-│   ├── types/               # Tipos TypeScript compartidos
+│   │   ├── auth.middleware.ts   # authenticate + authorize (RBAC)
+│   │   └── error.middleware.ts  # errorHandler global
+│   ├── routes/                  # Registro de rutas + guards de rol
+│   ├── services/                # Lógica de negocio y acceso a DB
+│   ├── types/                   # Interfaces TypeScript compartidas
 │   ├── utils/
-│   │   ├── crypto.ts        # Cifrado/descifrado AES-256
-│   │   └── response.ts      # Helper de respuestas estándar
-│   └── index.ts             # Entry point
+│   │   ├── crypto.ts            # encrypt/decrypt AES-256-GCM
+│   │   └── response.ts          # Helper de respuestas estándar
+│   └── index.ts                 # Entry point
 ├── package.json
 └── tsconfig.json
 ```
@@ -177,7 +176,7 @@ Todas las respuestas siguen el mismo envelope:
 ```json
 {
   "success": true,
-  "data": { ... },
+  "data": { },
   "message": "Operación exitosa",
   "meta": { "total": 10, "page": 1 }
 }
